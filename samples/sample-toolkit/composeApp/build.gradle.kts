@@ -84,10 +84,6 @@ kotlin {
             // Compose surface (screens, nav graph, productTicketsModule) moved here in the E4 split —
             // cmp-product-tickets itself is headless now. One line, same as the E2 migration.
             implementation(project(":cmp-product-tickets-compose"))
-            implementation(project(":cmp-remote-config"))
-            // The Compose surface (RemoteConfigHost, DynamicUiRenderer) moved here in the E2 split —
-            // cmp-remote-config itself is headless now. This one line IS the consumer migration.
-            implementation(project(":cmp-remote-config-compose"))
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)

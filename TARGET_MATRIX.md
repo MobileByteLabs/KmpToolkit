@@ -82,12 +82,11 @@ takes the 7 and depends on the core.
 | `cmp-observe-koin` | 20 | `wasmWasi` | koin-core publishes no wasmWasi build |
 | `cmp-observe-firebase` | 4 | everything but android + ios ×3 | GitLive Firebase publication set — this module exists so `cmp-observe` itself can stay at 21 (see §4) |
 | `cmp-firebase` | 15 | `wasmWasi`, watchOS ×5 | GitLive Firebase publication set |
-| `cmp-remote-config` | 15 | `iosX64` `macosX64` `linuxArm64` `wasmWasi` `watchosArm32` `watchosDeviceArm64` | `postgrest-kt` 3.2.6 lacks linuxArm64/watchosArm32/watchosDeviceArm64 · koin-core lacks wasmWasi · iosX64/macosX64 omitted so the `-compose` sibling can follow |
 | `cmp-product-tickets` | 15 | same as above | same as above |
 
 ### Compose at 7 — 8 modules
 `cmp-app-intents-compose` `cmp-firebase-compose` `cmp-intent-launcher-compose`
-`cmp-network-monitor-compose` `cmp-product-tickets-compose` `cmp-remote-config-compose`
+`cmp-network-monitor-compose` `cmp-product-tickets-compose`
 `cmp-share-compose` `cmp-toast`
 
 ---
