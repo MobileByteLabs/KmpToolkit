@@ -133,15 +133,6 @@ object LibraryCatalog {
             },
         ),
         LibraryDemo(
-            id = "remote-config",
-            title = "cmp-remote-config",
-            tagline = "Firebase Remote Config wrapper",
-            category = Category.Backend,
-            demo = { onStatus ->
-                com.mobilebytelabs.kmptoolkit.samples.toolkit.features.remoteconfig.RemoteConfigDemoScreen(onStatus)
-            },
-        ),
-        LibraryDemo(
             id = "firebase-analytics",
             title = "cmp-firebase",
             tagline = "GitLive (11 targets) + Measurement Protocol (10 targets)",
