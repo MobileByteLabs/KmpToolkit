@@ -78,6 +78,6 @@ val result = generator.generate(doc, PdfOutput.ByteArrayOutput)
 
 ```kotlin
 val result = generator.generate(doc, PdfOutput.Share)
-// presents native share sheet via FileProvider — make sure your app declares the
-// `${applicationId}.fileprovider` authority in AndroidManifest.xml.
+// presents the native share sheet. The library ships its own FileProvider
+// (`${applicationId}.cmp-pdf.fileprovider`, sharing cache/cmp-pdf/) — nothing to declare.
 ```

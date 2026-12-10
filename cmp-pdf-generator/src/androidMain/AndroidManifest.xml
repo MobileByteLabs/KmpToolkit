@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  cmp-pdf-generator AndroidManifest.
+
+  - PdfFileProvider: shares the PDFs PdfOutput.Share / PdfOutput.Uri write to cache/cmp-pdf/, under the
+    library's own authority ${applicationId}.cmp-pdf.fileprovider — so a consumer declares nothing.
+    A subclass, not androidx's FileProvider: two <provider> entries naming the same class merge into
+    one, and an app's own FileProvider (often with tools:replace) would take this one over.
+    Created at app start, it also hands PdfGenerator the application Context, so PdfManagerImpl()
+    and pdfModule work on Android with no setContext() call.
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <application>
+        <provider
+            android:name="com.mobilebytelabs.kmptoolkit.pdfgenerator.PdfFileProvider"
+            android:authorities="${applicationId}.cmp-pdf.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/cmp_pdf_paths" />
+        </provider>
+    </application>
+</manifest>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  FileProvider paths for cmp-pdf-generator: the PDFs PdfOutput.Share / PdfOutput.Uri write.
+  Declared by the library's own AndroidManifest (authority ${applicationId}.cmp-pdf.fileprovider).
+-->
+<paths>
+    <cache-path name="cmp-pdf" path="cmp-pdf/" />
+</paths>

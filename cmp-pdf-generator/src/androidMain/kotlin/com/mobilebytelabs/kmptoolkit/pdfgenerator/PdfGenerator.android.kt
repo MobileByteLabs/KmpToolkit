@@ -37,8 +37,8 @@ import kotlin.math.roundToInt
  * (or PrintManager when [PdfOutput.Print] requested).
  * DSL route: `AndroidNativePdfRenderer` (Canvas-based, see file).
  *
- * Context must be supplied before generation. The Compose helper [rememberPdfGenerator] handles
- * this via `LocalContext`. Direct (non-Compose) consumers call [setContext] first.
+ * Needs a Context. Without a [setContext] call it uses the application Context the library's
+ * [PdfFileProvider] keeps from app start — so `PdfManagerImpl()` and `pdfModule` work as they are.
  */
 public actual class PdfGenerator public actual constructor() {
     private var context: Context? = null
@@ -115,8 +115,9 @@ public actual class PdfGenerator public actual constructor() {
 
     public actual fun progressFlow(): Flow<PdfProgressEvent> = progress.asSharedFlow()
 
-    private fun requireContext(): Context = context ?: throw PdfError.InvalidInput(
-        "PdfGenerator requires a Context — call setContext() or use createPdfGenerator(context)",
+    private fun requireContext(): Context = context ?: PdfFileProvider.appContext ?: throw PdfError.InvalidInput(
+        "PdfGenerator has no Context: the app has not started PdfFileProvider — call setContext() or use " +
+            "createPdfGenerator(context)",
     )
 
     /**
@@ -262,14 +263,14 @@ public actual class PdfGenerator public actual constructor() {
             }
 
             is PdfOutput.Uri -> {
-                val file = File(ctx.cacheDir, suggestedFileName).apply { writeBytes(bytes) }
+                val file = File(PdfFileProvider.outputDir(ctx), suggestedFileName).apply { writeBytes(bytes) }
                 val uri =
                     try {
-                        FileProvider.getUriForFile(ctx, "${ctx.packageName}.fileprovider", file)
+                        FileProvider.getUriForFile(ctx, PdfFileProvider.authority(ctx), file)
                     } catch (e: IllegalArgumentException) {
                         throw PdfError.PermissionDenied(
-                            "FileProvider authority '${ctx.packageName}.fileprovider' is not declared. " +
-                                "Declare it in your app's AndroidManifest.xml.",
+                            "FileProvider authority '${PdfFileProvider.authority(ctx)}' is not declared — " +
+                                "the library manifest declares it; check the merged manifest.",
                         )
                     }
                 output.callback(uri.toString())
@@ -277,8 +278,8 @@ public actual class PdfGenerator public actual constructor() {
             }
 
             PdfOutput.Share -> {
-                val file = File(ctx.cacheDir, suggestedFileName).apply { writeBytes(bytes) }
-                val uri = FileProvider.getUriForFile(ctx, "${ctx.packageName}.fileprovider", file)
+                val file = File(PdfFileProvider.outputDir(ctx), suggestedFileName).apply { writeBytes(bytes) }
+                val uri = FileProvider.getUriForFile(ctx, PdfFileProvider.authority(ctx), file)
                 val intent =
                     Intent(Intent.ACTION_SEND).apply {
                         type = "application/pdf"
@@ -296,7 +297,7 @@ public actual class PdfGenerator public actual constructor() {
 
             PdfOutput.Print -> {
                 val pm = ctx.getSystemService<PrintManager>()!!
-                val tmpFile = File(ctx.cacheDir, suggestedFileName).apply { writeBytes(bytes) }
+                val tmpFile = File(PdfFileProvider.outputDir(ctx), suggestedFileName).apply { writeBytes(bytes) }
                 pm.print(
                     suggestedFileName,
                     BytesPrintAdapter(tmpFile),

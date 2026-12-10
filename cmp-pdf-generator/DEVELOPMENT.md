@@ -30,12 +30,12 @@ adr_refs: []
 
 | Target | Source-set present | Real impl | UnsupportedPlatform stub | .kt count | Last reviewed | Coverage | Notes |
 |--------|:------------------:|:---------:|:------------------------:|:---------:|---------------|----------|-------|
-| androidMain | ✅ | ✅ real | 0 | 4 | 2026-09-13 | (legacy:full) | — |
-| iosMain | ✅ | ✅ real | 0 | 2 | 2026-09-13 | (legacy:full) | — |
-| macosMain | ✅ | ✅ real | 0 | 2 | 2026-09-13 | (legacy:full) | — |
-| jvmMain | ✅ | ✅ real | 0 | 3 | 2026-09-13 | (legacy:full) | — |
-| jsMain | ✅ | ✅ real | 0 | 4 | 2026-09-13 | (legacy:full) | — |
-| wasmJsMain | ✅ | ✅ real | 0 | 2 | 2026-09-13 | (legacy:full) | — |
+| androidMain | ✅ | ✅ real | 0 | 5 | 2026-12-10 | (legacy:full) | — |
+| iosMain | ✅ | ✅ real | 0 | 2 | 2026-12-10 | (legacy:full) | — |
+| macosMain | ✅ | ✅ real | 0 | 2 | 2026-12-10 | (legacy:full) | — |
+| jvmMain | ✅ | ✅ real | 0 | 4 | 2026-12-10 | (legacy:full) | — |
+| jsMain | ✅ | ✅ real | 0 | 4 | 2026-12-10 | (legacy:full) | — |
+| wasmJsMain | ✅ | ✅ real | 0 | 2 | 2026-12-10 | (legacy:full) | — |
 
 Legend (Real impl): ✅ real impl, 🟡 partial / wontfix-OS / wontfix-infra / legacy stub, ⛔ not declared, — N/A.
 Legend (Coverage enum, since 2026-06-01): `full` (all public-API methods backed by OS primitive) · `partial` (most real; some typed UnsupportedPlatform fallbacks for contracts that don't apply) · `wontfix-OS` (OS lacks the primitive) · `wontfix-infra` (impl possible but CI/toolchain blocks it) · `(legacy:full|stub)` (auto-derived; pre-opt-in modules — add a `// LD-2-coverage: {enum}` comment to the platform's primary `.kt` file to graduate). See `RULE-LIB-DEVELOPMENT-MD-001` LD-2 + ADRs for accepted wontfix cases.

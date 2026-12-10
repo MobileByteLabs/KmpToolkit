@@ -66,7 +66,8 @@ dependencies {
 ### HTML route
 
 ```kotlin
-val generator = rememberPdfGenerator()
+// Android needs no setup: the library's PdfFileProvider supplies the Context and shares the file.
+val generator = PdfGenerator()   // or inject PdfManager from pdfModule
 val html = "<h1>Hello</h1><p>World</p>"
 val config = PageConfig(size = PageSize.A4, orientation = Orientation.PORTRAIT)
 generator.generateAndSharePdf(html, fileName = "hello", pageConfig = config)
