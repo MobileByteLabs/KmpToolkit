@@ -34,8 +34,41 @@ internal class AndroidNativePdfRenderer(
     private val paint =
         Paint().apply {
             isAntiAlias = true
-            color = Color.parseColor("#333333")
+            color = DEFAULT_COLOR
         }
+
+    /** Table borders and dividers: a light hairline, never the text colour. */
+    private val rule =
+        Paint().apply {
+            isAntiAlias = true
+            color = RULE_COLOR
+            style = Paint.Style.STROKE
+            strokeWidth = RULE_WIDTH
+        }
+
+    /** Each element's own style: colour, size, weight, slant. Nothing carries over from the previous element. */
+    private fun applyStyle(style: TextStyle) {
+        paint.style = Paint.Style.FILL
+        paint.textSize = style.size.toFloat()
+        paint.isFakeBoldText = style.bold
+        paint.textSkewX = if (style.italic) ITALIC_SKEW else 0f
+        paint.color = style.colorHex?.let { runCatching { Color.parseColor(it) }.getOrNull() } ?: DEFAULT_COLOR
+    }
+
+    /** Where [text] starts so it sits LEFT / CENTER / RIGHT in the box from [left], [width] wide. */
+    private fun alignedX(text: String, left: Float, width: Float, alignment: Alignment): Float = when (alignment) {
+        Alignment.CENTER -> left + (width - paint.measureText(text)) / 2
+        Alignment.RIGHT -> left + width - paint.measureText(text)
+        else -> left
+    }
+
+    /** [text] cut to fit [width] with an ellipsis, in the current paint. */
+    private fun fit(text: String, width: Float): String {
+        if (paint.measureText(text) <= width) return text
+        var end = text.length
+        while (end > 0 && paint.measureText(text, 0, end) + paint.measureText(ELLIPSIS) > width) end--
+        return text.take(end) + ELLIPSIS
+    }
 
     fun render(): ByteArray {
         val widthMm = document.config.effectiveWidthMm
@@ -68,10 +101,9 @@ internal class AndroidNativePdfRenderer(
         var y = yIn
         when (el) {
             is PdfElement.Text -> {
-                paint.textSize = el.style.size.toFloat()
-                paint.isFakeBoldText = el.style.bold
-                el.style.colorHex?.let { paint.color = Color.parseColor(it) }
-                canvas.drawText(el.content, x, y + el.style.size, paint)
+                applyStyle(el.style)
+                val line = fit(el.content, maxWidth)
+                canvas.drawText(line, alignedX(line, x, maxWidth, el.style.alignment), y + el.style.size, paint)
                 y += el.style.size * 1.4f
             }
 
@@ -83,8 +115,7 @@ internal class AndroidNativePdfRenderer(
                         3 -> 11
                         else -> 10
                     }
-                paint.textSize = size.toFloat()
-                paint.isFakeBoldText = true
+                applyStyle(TextStyle(bold = true, size = size))
                 canvas.drawText(el.content, x, y + size, paint)
                 paint.isFakeBoldText = false
                 y += size * 1.6f
@@ -111,21 +142,30 @@ internal class AndroidNativePdfRenderer(
             is PdfElement.Table -> {
                 val allRows = listOfNotNull(el.headerRow) + el.rows
                 if (allRows.isEmpty()) return y
-                val cols = allRows.maxOf { it.cells.size }
+                // A spanned cell takes several columns, so the grid is the widest row's span total.
+                val cols = allRows.maxOf { row -> row.cells.sumOf { it.colSpan } }
                 val colWidth = maxWidth / cols
-                paint.textSize = 8f
                 allRows.forEach { row ->
+                    val rowHeight = (row.cells.maxOfOrNull { it.style.size } ?: DEFAULT_SIZE) * ROW_HEIGHT + CELL_PAD
                     var cellX = x
                     row.cells.forEach { cell ->
                         val cellW = colWidth * cell.colSpan
-                        canvas.drawRect(cellX, y, cellX + cellW, y + 14, paint.apply { style = Paint.Style.STROKE })
-                        paint.style = Paint.Style.FILL
-                        canvas.drawText(cell.content.take(40), cellX + 2, y + 10, paint)
+                        canvas.drawRect(cellX, y, cellX + cellW, y + rowHeight, rule)
+                        applyStyle(cell.style)
+                        val inner = cellW - 2 * CELL_PAD
+                        val text = fit(cell.content, inner)
+                        val baseline = y + (rowHeight + cell.style.size * CAP_HEIGHT) / 2
+                        canvas.drawText(
+                            text,
+                            alignedX(text, cellX + CELL_PAD, inner, cell.style.alignment),
+                            baseline,
+                            paint,
+                        )
                         cellX += cellW
                     }
-                    y += 16
+                    y += rowHeight
                 }
-                paint.style = Paint.Style.FILL
+                y += CELL_PAD
             }
 
             is PdfElement.Spacer -> {
@@ -133,7 +173,7 @@ internal class AndroidNativePdfRenderer(
             }
 
             PdfElement.Divider -> {
-                canvas.drawLine(x, y + 2, x + maxWidth, y + 2, paint)
+                canvas.drawLine(x, y + 2, x + maxWidth, y + 2, rule)
                 y += 8f
             }
 
@@ -144,7 +184,7 @@ internal class AndroidNativePdfRenderer(
 
             is PdfElement.Html -> {
                 // Native renderer cannot render HTML — emit a marker only.
-                paint.textSize = 6f
+                applyStyle(TextStyle(size = 6))
                 canvas.drawText("[HTML content elided — use HTML route]", x, y + 6, paint)
                 y += 12f
             }
@@ -152,3 +192,13 @@ internal class AndroidNativePdfRenderer(
         return y
     }
 }
+
+private val DEFAULT_COLOR = Color.parseColor("#333333")
+private val RULE_COLOR = Color.parseColor("#D7D3DC")
+private const val RULE_WIDTH = 0.5f
+private const val ITALIC_SKEW = -0.25f
+private const val ELLIPSIS = "…"
+private const val DEFAULT_SIZE = 8
+private const val ROW_HEIGHT = 1.9f
+private const val CELL_PAD = 4f
+private const val CAP_HEIGHT = 0.7f
