@@ -22,13 +22,22 @@ import io.github.mobilebytelabs.kmptoolkit.firebase.crashlytics.provideCrashRepo
  *
  * ```kotlin
  * val firebaseModule = module {
- *     single<CrashReporter> {
+ *     // Qualify this binding with named(...) whenever your app ALSO defines a type of its
+ *     // own named `CrashReporter`. On Kotlin/Wasm (js + wasmJs) Koin's instance key collapses
+ *     // to the SIMPLE name ("CrashReporter"), so two unqualified bindings of different
+ *     // `CrashReporter` types share one key: the second shadows the first and every injection
+ *     // of the shadowed type resolves to the wrong instance → ClassCastException, typically at
+ *     // createEagerInstances(), which blanks the whole web app. On JVM/Android/iOS the fully
+ *     // qualified type name disambiguates, so the bug surfaces ONLY on web — qualify defensively.
+ *     single<CrashReporter>(named("firebase-crash-reporter")) {
  *         CrashReporterModule.crashReporter(
  *             if (BuildConfig.DEBUG) CrashReporterModule.Mode.Logging
  *             else                   CrashReporterModule.Mode.Firebase
  *         ).also { it.install() }
  *     }
  * }
+ * // consumer resolves it by the same qualifier:
+ * //   get(named("firebase-crash-reporter"))
  * ```
  */
 object CrashReporterModule {
